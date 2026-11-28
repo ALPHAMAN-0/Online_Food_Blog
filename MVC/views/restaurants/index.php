@@ -29,7 +29,11 @@
             <?php foreach ($restaurants as $r): ?>
                 <a class="card" href="<?= url('restaurants/' . (int)$r['id']) ?>">
                     <div class="card-img-wrap">
-                        <div class="card-img-fallback"><?= e(strtoupper(substr($r['name'], 0, 1))) ?></div>
+                        <?php if (!empty($r['cover_image'])): ?>
+                            <img class="card-img" src="<?= e(upload_url($r['cover_image'])) ?>" alt="Food at <?= e($r['name']) ?>" loading="lazy">
+                        <?php else: ?>
+                            <div class="card-img-fallback"><?= e(strtoupper(substr($r['name'], 0, 1))) ?></div>
+                        <?php endif; ?>
                     </div>
                     <div class="card-body">
                         <p class="card-meta"><?= e($r['location']) ?> &middot; <?= e($r['area']) ?></p>

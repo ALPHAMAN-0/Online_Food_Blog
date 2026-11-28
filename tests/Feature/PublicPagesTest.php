@@ -15,6 +15,7 @@ final class PublicPagesTest extends FeatureTestCase
         }
         $this->assertStringContainsString('href="/login"', $res->body);
         $this->assertStringContainsString('href="/register"', $res->body);
+        $this->assertRestaurantCardsHavePhotos($res->body);
     }
 
     public function testRestaurantList(): void
@@ -25,6 +26,20 @@ final class PublicPagesTest extends FeatureTestCase
         foreach (['Spice Route', 'Sunset Cafe', 'Old Town Grill'] as $name) {
             $this->assertStringContainsString($name, $res->body);
         }
+        $this->assertRestaurantCardsHavePhotos($res->body);
+    }
+
+    // every seeded restaurant has menu photos, so its card shows one instead of a letter
+    private function assertRestaurantCardsHavePhotos(string $body): void
+    {
+        foreach (['Spice Route', 'Sunset Cafe', 'Old Town Grill'] as $name) {
+            $this->assertMatchesRegularExpression(
+                '#<img class="card-img" src="https://images\.unsplash\.com/[^"]+" alt="Food at ' . preg_quote($name, '#') . '"#',
+                $body,
+                "$name card has a photo"
+            );
+        }
+        $this->assertStringNotContainsString('card-img-fallback', $body, 'no letter placeholders left');
     }
 
     public function testRestaurantListFilters(): void
@@ -137,6 +152,9 @@ final class PublicPagesTest extends FeatureTestCase
 
         $all = $b->get('/api/search')->json();
         $this->assertCount(3, $all['restaurants']);
+        foreach ($all['restaurants'] as $r) {
+            $this->assertStringStartsWith('https://images.unsplash.com/', (string)$r['cover_image'], "{$r['name']} has a cover for search.js");
+        }
         $this->assertSame([], $all['items'], 'no dishes without a search word');
 
         $beef = $b->get('/api/search?q=beef');

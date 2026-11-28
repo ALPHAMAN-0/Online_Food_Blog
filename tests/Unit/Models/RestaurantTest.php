@@ -54,6 +54,49 @@ final class RestaurantTest extends ModelTestCase
         $this->assertSame('Fourth', $rm->all()[0]['name'], 'newest first');
     }
 
+    public function testCoverImageIsTheNewestMenuPhoto(): void
+    {
+        $rm = new Restaurant($this->pdo);
+        $id = $rm->create('Photo Test', 'Dhaka', 'Banani', '', '');
+        $cover = function () use ($rm, $id) {
+            foreach ($rm->all() as $r) {
+                if ((int)$r['id'] === (int)$id) return $r['cover_image'];
+            }
+            $this->fail('restaurant missing from all()');
+        };
+        $add = fn($img) => $this->pdo->prepare(
+            "INSERT INTO menu_items (restaurant_id, name, price, image_path) VALUES (?, 'Dish', 100, ?)"
+        )->execute([$id, $img]);
+
+        $this->assertNull($cover(), 'no menu items: no cover');
+        $add(null);
+        $add('');
+        $this->assertNull($cover(), 'items without photos: no cover');
+        $add('public/uploads/menu/a.jpg');
+        $this->assertSame('public/uploads/menu/a.jpg', $cover());
+        $add('/media/7');
+        $this->assertSame('/media/7', $cover(), 'newest photo wins');
+        $add(null);
+        $this->assertSame('/media/7', $cover(), 'a newer item without a photo does not hide it');
+    }
+
+    public function testCoverImageMatchesTheRestaurantPageHero(): void
+    {
+        $rm = new Restaurant($this->pdo);
+        $mm = new \MenuItem($this->pdo);
+        $rows = array_merge($rm->all(), $rm->search('', 'Dhaka'));
+        $this->assertNotEmpty($rows);
+        foreach ($rows as $r) {
+            // the restaurant page uses the first item with a photo from by_restaurant()
+            $hero = null;
+            foreach ($mm->by_restaurant($r['id']) as $it) {
+                if (!empty($it['image_path'])) { $hero = $it['image_path']; break; }
+            }
+            $this->assertNotNull($hero, "seed menu of {$r['name']} has photos");
+            $this->assertSame($hero, $r['cover_image'], $r['name']);
+        }
+    }
+
     public function testSearchByNameLocationAndArea(): void
     {
         $rm = new Restaurant($this->pdo);

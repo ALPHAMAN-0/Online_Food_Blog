@@ -22,6 +22,21 @@
         return d.innerHTML;
     }
 
+    // same rules as upload_url() in helpers.php
+    function imageUrl(path) {
+        if (!path) return '';
+        return /^https?:\/\//i.test(path) ? path : BASE + '/' + String(path).replace(/^\/+/, '');
+    }
+
+    // card picture, or the first letter of the name when there is no picture
+    function cardImage(path, name, alt) {
+        var src = imageUrl(path);
+        var inner = src
+            ? '<img class="card-img" src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" loading="lazy">'
+            : '<div class="card-img-fallback">' + escapeHtml((name || '?').charAt(0).toUpperCase()) + '</div>';
+        return '<div class="card-img-wrap">' + inner + '</div>';
+    }
+
     function renderRestaurants(list) {
         results.innerHTML = '';
         if (!list.length) {
@@ -29,9 +44,8 @@
             return;
         }
         list.forEach(function (r) {
-            var letter = (r.name || '?').charAt(0).toUpperCase();
             var html = '<a class="card" href="' + BASE + '/restaurants/' + r.id + '">' +
-                '<div class="card-img-fallback">' + escapeHtml(letter) + '</div>' +
+                cardImage(r.cover_image, r.name, 'Food at ' + (r.name || '')) +
                 '<div class="card-body">' +
                 '<h3 class="card-title">' + escapeHtml(r.name) + '</h3>' +
                 '<p class="card-meta">' + escapeHtml(r.location) + ' · ' + escapeHtml(r.area) + '</p>' +
@@ -51,14 +65,8 @@
         resultsItems.appendChild(heading);
 
         list.forEach(function (it) {
-            var imgSrc = it.image_path
-                ? (/^https?:\/\//i.test(it.image_path) ? it.image_path : BASE + '/' + String(it.image_path).replace(/^\/+/, ''))
-                : '';
-            var imgHtml = imgSrc
-                ? '<img class="card-img" src="' + escapeHtml(imgSrc) + '" alt="">'
-                : '<div class="card-img-fallback">' + escapeHtml((it.name||'?').charAt(0).toUpperCase()) + '</div>';
             var html = '<a class="card" href="' + BASE + '/menu/' + it.id + '">' +
-                imgHtml +
+                cardImage(it.image_path, it.name, it.name || '') +
                 '<div class="card-body">' +
                 '<h3 class="card-title">' + escapeHtml(it.name) + '</h3>' +
                 '<p class="card-meta">' + escapeHtml(it.restaurant_name || '') + '</p>' +
