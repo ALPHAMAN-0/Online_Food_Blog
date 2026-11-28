@@ -23,7 +23,10 @@
         <div class="fe-actions" style="margin-top:2rem;">
             <?php if (is_logged_in() && $post['user_id'] == current_user_id()): ?>
                 <a class="btn btn-small btn-ghost" href="<?= url('food-experience/edit/' . (int)$post['id']) ?>">Edit</a>
-                <a class="btn btn-small btn-danger" href="<?= url('food-experience/delete/' . (int)$post['id']) ?>" data-confirm="Delete this post?">Delete</a>
+                <form class="inline-form" method="post" action="<?= url('food-experience/delete/' . (int)$post['id']) ?>">
+                    <?= csrf_field() ?>
+                    <button class="btn btn-small btn-danger" type="submit" data-confirm="Delete this post?">Delete</button>
+                </form>
             <?php elseif (is_admin()): ?>
                 <button class="btn btn-small btn-danger" type="button" data-fe-admin-delete="<?= (int)$post['id'] ?>" data-redirect="<?= url('food-experience') ?>">Delete (admin)</button>
             <?php endif; ?>

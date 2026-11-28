@@ -2,11 +2,40 @@
 // front controller - routes everything
 
 require_once __DIR__ . '/config/helpers.php';
+
+// any uncaught error: log it, show a short message instead of a stack trace
+set_exception_handler(function (Throwable $e) {
+    error_log('Unhandled ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    if (strpos($uri, '/api/') !== false && !headers_sent()) {
+        header('Content-Type: application/json');
+        echo json_encode(['ok' => false, 'error' => 'Server error. Please try again.']);
+        return;
+    }
+    echo '<!DOCTYPE html><meta charset="utf-8"><title>Server error - Foodly</title>'
+       . '<div style="font-family:sans-serif;max-width:40rem;margin:4rem auto;">'
+       . '<h1>Something went wrong</h1><p>Please go back and try again.</p></div>';
+});
+
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/config/session.php';
 
-$route = $_GET['route'] ?? 'home';
+// Apache's .htaccess passes ?route=...; other servers (php -S, Docker without
+// the rewrite) give the path in REQUEST_URI, so fall back to that
+if (isset($_GET['route']) && is_string($_GET['route'])) {
+    $route = $_GET['route'];
+} else {
+    $route = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    if (BASE_URL !== '' && strpos($route, BASE_URL . '/') === 0) {
+        $route = substr($route, strlen(BASE_URL));
+    }
+    $route = preg_replace('#^/index\.php#', '', $route);
+}
 $route = trim($route, '/');
+$_GET['route'] = $route; // views (admin menu highlight) read it from here
 
 // when running with php -S the built-in server serves /public/... files
 // directly, but only if the file exists. this just makes sure of that.
@@ -65,6 +94,12 @@ elseif (preg_match('#^restaurants/(\d+)$#', $route, $m)) {
 elseif (preg_match('#^menu/(\d+)$#', $route, $m)) {
     $_GET['id'] = $m[1];
     require __DIR__ . '/controllers/menu/show.php';
+}
+
+// images stored in the database (UPLOAD_DRIVER=db)
+elseif (preg_match('#^media/(\d+)$#', $route, $m)) {
+    $_GET['id'] = $m[1];
+    require __DIR__ . '/controllers/media/show.php';
 }
 
 // admin

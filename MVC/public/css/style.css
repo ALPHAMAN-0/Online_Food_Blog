@@ -939,3 +939,9 @@ footer .brand-footer .dot { color: var(--gold); }
     .container { padding: 1.5rem 1rem; }
     .form-card { padding: 1.8rem; }
 }
+
+/* delete buttons are small POST forms; keep them in line with the other actions */
+.inline-form {
+    display: inline;
+    margin: 0;
+}

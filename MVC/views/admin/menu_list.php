@@ -32,7 +32,10 @@
             <td class="row-actions">
                 <a class="btn btn-small btn-ghost" href="<?= url('menu/' . (int)$it['id']) ?>">View</a>
                 <a class="btn btn-small btn-ghost" href="<?= url('admin/menu/edit/' . (int)$it['id']) ?>">Edit</a>
-                <a class="btn btn-small btn-danger" href="<?= url('admin/menu/delete/' . (int)$it['id']) ?>" data-confirm="Delete this menu item?">Delete</a>
+                <form class="inline-form" method="post" action="<?= url('admin/menu/delete/' . (int)$it['id']) ?>">
+                    <?= csrf_field() ?>
+                    <button class="btn btn-small btn-danger" type="submit" data-confirm="Delete this menu item?">Delete</button>
+                </form>
             </td>
         </tr>
     <?php endforeach; ?>

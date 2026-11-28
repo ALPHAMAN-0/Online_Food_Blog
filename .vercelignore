@@ -1,0 +1,9 @@
+# files Vercel does not need to build the image (Dockerfile.vercel copies MVC/ and deploy/ only)
+vendor/
+tests/
+.phpunit.cache/
+.github/
+*.png
+*.md
+!README.md
+.claude/

@@ -35,7 +35,10 @@
                     <a class="btn btn-small" href="<?= url('food-experience/' . (int)$p['id']) ?>">Read more</a>
                     <?php if (is_logged_in() && $p['user_id'] == current_user_id()): ?>
                         <a class="btn btn-small btn-ghost" href="<?= url('food-experience/edit/' . (int)$p['id']) ?>">Edit</a>
-                        <a class="btn btn-small btn-danger" href="<?= url('food-experience/delete/' . (int)$p['id']) ?>" data-confirm="Delete this post?">Delete</a>
+                        <form class="inline-form" method="post" action="<?= url('food-experience/delete/' . (int)$p['id']) ?>">
+                            <?= csrf_field() ?>
+                            <button class="btn btn-small btn-danger" type="submit" data-confirm="Delete this post?">Delete</button>
+                        </form>
                     <?php elseif (is_admin()): ?>
                         <button class="btn btn-small btn-danger" type="button" data-fe-admin-delete="<?= (int)$p['id'] ?>">Delete (admin)</button>
                     <?php endif; ?>

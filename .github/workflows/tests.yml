@@ -1,0 +1,44 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: testroot
+        ports:
+          - 3399:3306
+        options: >-
+          --health-cmd="mysqladmin ping -ptestroot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, fileinfo, mbstring, curl, gd
+          coverage: none
+
+      - run: composer install --no-interaction --no-progress
+
+      - name: Unit + feature tests (php -S)
+        run: vendor/bin/phpunit
+
+      - name: Feature tests against the production Docker image (Apache)
+        run: |
+          docker build -f Dockerfile.vercel -t foodly .
+          docker run -d --name foodly -p 8088:80 --add-host=host.docker.internal:host-gateway \
+            -e DB_HOST=host.docker.internal -e DB_PORT=3399 -e DB_USER=root -e DB_PASS=testroot -e DB_NAME=foodly_test foodly
+          for i in $(seq 1 20); do curl -fs -o /dev/null http://127.0.0.1:8088/ && break; sleep 1; done
+          APP_URL=http://127.0.0.1:8088 vendor/bin/phpunit --testsuite feature
+          docker logs foodly 2>&1 | grep -iE 'PHP (Fatal|Warning|Deprecated)' && exit 1 || true

@@ -24,7 +24,10 @@
             <td><?= e($u['email']) ?></td>
             <td><?= nice_date($u['created_at']) ?></td>
             <td class="row-actions">
-                <a class="btn btn-small btn-danger" href="<?= url('admin/members/delete/' . (int)$u['id']) ?>" data-confirm="Delete this member? Their reviews and posts will also be removed.">Delete</a>
+                <form class="inline-form" method="post" action="<?= url('admin/members/delete/' . (int)$u['id']) ?>">
+                    <?= csrf_field() ?>
+                    <button class="btn btn-small btn-danger" type="submit" data-confirm="Delete this member? Their reviews and posts will also be removed.">Delete</button>
+                </form>
             </td>
         </tr>
     <?php endforeach; ?>

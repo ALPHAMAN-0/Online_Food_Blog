@@ -29,7 +29,7 @@ class FoodComment {
                 FROM food_experience_comments c
                 JOIN users u ON u.id = c.user_id
                 WHERE c.post_id = ?
-                ORDER BY c.created_at ASC";
+                ORDER BY c.created_at ASC, c.id ASC";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$post_id]);
         return $stmt->fetchAll();

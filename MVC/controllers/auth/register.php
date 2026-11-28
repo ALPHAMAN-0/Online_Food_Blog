@@ -18,8 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // server-side validation
     if ($name === '')  $errors['name']  = 'Name is required.';
+    elseif (mb_strlen($name) > 100) $errors['name'] = 'Name is too long (max 100 characters).';
     if ($email === '') $errors['email'] = 'Email is required.';
     elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Invalid email format.';
+    elseif (mb_strlen($email) > 150) $errors['email'] = 'Email is too long (max 150 characters).';
     if (strlen($pw) < 8) $errors['password'] = 'Password must be at least 8 characters.';
     if ($pw !== $pw2) $errors['password_confirm'] = 'Passwords do not match.';
 

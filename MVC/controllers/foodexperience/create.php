@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data['menu_item_id']  = trim($_POST['menu_item_id'] ?? '');
 
     if ($data['title'] === '')   $errors['title']   = 'Title is required.';
+    elseif (mb_strlen($data['title']) > 200) $errors['title'] = 'Title too long (max 200).';
     if ($data['content'] === '') $errors['content'] = 'Content is required.';
     if (!in_array($data['post_type'], ['restaurant','food','both'], true)) $errors['post_type'] = 'Invalid type.';
 

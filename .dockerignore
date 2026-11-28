@@ -10,3 +10,10 @@ MVC/public/uploads/menu/*
 MVC/public/uploads/profiles/*
 !MVC/public/uploads/menu/.gitkeep
 !MVC/public/uploads/profiles/.gitkeep
+vendor
+tests
+.phpunit.cache
+.vercel
+.github
+*.png
+.claude

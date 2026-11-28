@@ -32,7 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data['price']       = $price_raw;
 
     if ($data['name'] === '') $errors['name'] = 'Name is required.';
+    elseif (mb_strlen($data['name']) > 150) $errors['name'] = 'Name too long (max 150).';
     if (!is_numeric($price_raw) || (float)$price_raw <= 0) $errors['price'] = 'Price must be greater than 0.';
+    elseif ((float)$price_raw > 99999999.99) $errors['price'] = 'Price is too large.';
 
     $new_image_path = null;
     if (!empty($_FILES['image']['name'])) {

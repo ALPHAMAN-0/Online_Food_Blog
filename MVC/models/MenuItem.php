@@ -51,7 +51,7 @@ class MenuItem {
 
     function by_restaurant($restaurant_id) {
         $stmt = $this->pdo->prepare(
-            "SELECT * FROM menu_items WHERE restaurant_id=? ORDER BY created_at DESC"
+            "SELECT * FROM menu_items WHERE restaurant_id=? ORDER BY created_at DESC, id DESC"
         );
         $stmt->execute([$restaurant_id]);
         return $stmt->fetchAll();
@@ -65,7 +65,7 @@ class MenuItem {
              FROM menu_items m
              JOIN restaurants r ON r.id = m.restaurant_id
              WHERE m.name LIKE ? OR m.description LIKE ?
-             ORDER BY m.created_at DESC LIMIT 30"
+             ORDER BY m.created_at DESC, m.id DESC LIMIT 30"
         );
         $like = '%' . $q . '%';
         $stmt->execute([$like, $like]);

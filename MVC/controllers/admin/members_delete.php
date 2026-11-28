@@ -1,6 +1,7 @@
 <?php
 // admin deletes a member - schema cascade handles their reviews/posts/comments
 require_admin();
+require_post();
 require_once __DIR__ . '/../../models/User.php';
 
 $id = (int)($_GET['id'] ?? 0);

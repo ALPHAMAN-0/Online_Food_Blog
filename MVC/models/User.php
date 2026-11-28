@@ -66,7 +66,7 @@ class User
     {
         $stmt = $this->pdo->query(
             "SELECT id, name, email, profile_picture, created_at
-             FROM users WHERE role='member' ORDER BY created_at DESC"
+             FROM users WHERE role='member' ORDER BY created_at DESC, id DESC"
         );
         return $stmt->fetchAll();
     }

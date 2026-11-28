@@ -1,6 +1,7 @@
 <?php
 
 require_login();
+require_post();
 require_once __DIR__ . '/../../models/FoodPost.php';
 
 $id = (int)($_GET['id'] ?? 0);

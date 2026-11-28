@@ -18,9 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
     {
         $um = new User($pdo);
         $user = $um->find_by_email($email);
-        if ($user && password_verify($pw, $user['password_hash'])) 
+        if ($user && password_verify($pw, $user['password_hash']))
             {
-        
+            // new session id after login (stops session fixation)
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['name']    = $user['name'];
             $_SESSION['role']    = $user['role'];
@@ -30,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
     
                 $raw = bin2hex(random_bytes(32));
                 $um->set_remember_token($user['id'], $raw);
-                setcookie('remember_token', $raw, time() + (60 * 60 * 24 * 30), '/', '', false, true);
+                set_remember_cookie($raw, time() + (60 * 60 * 24 * 30));
             }
             flash('flash_success', 'Welcome back, ' . $user['name'] . '!');
             redirect($user['role'] === 'admin' ? '/admin/dashboard' : '/');

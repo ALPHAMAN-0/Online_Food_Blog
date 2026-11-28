@@ -36,11 +36,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data['menu_item_id']  = trim($_POST['menu_item_id'] ?? '');
 
     if ($data['title'] === '')   $errors['title']   = 'Title is required.';
+    elseif (mb_strlen($data['title']) > 200) $errors['title'] = 'Title too long (max 200).';
     if ($data['content'] === '') $errors['content'] = 'Content is required.';
     if (!in_array($data['post_type'], ['restaurant','food','both'], true)) $errors['post_type'] = 'Invalid type.';
 
     $rest_id = $data['restaurant_id'] !== '' ? (int)$data['restaurant_id'] : null;
     $menu_id = $data['menu_item_id']  !== '' ? (int)$data['menu_item_id']  : null;
+
+    // same checks as create.php (an unknown id used to crash with a foreign key error)
+    if ($rest_id && !$rm->find($rest_id)) $errors['restaurant_id'] = 'Restaurant not found.';
+    if ($menu_id) {
+        $mm = new MenuItem($pdo);
+        if (!$mm->find($menu_id)) $errors['menu_item_id'] = 'Menu item not found.';
+    }
 
     if (empty($errors)) {
         $fpm->update($id, $data['title'], $data['content'], $data['post_type'], $rest_id, $menu_id);
