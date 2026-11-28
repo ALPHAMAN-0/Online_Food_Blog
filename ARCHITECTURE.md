@@ -3,11 +3,11 @@ tags: [architecture, Online_Food_Blog]
 ---
 
 ## 1. Stack
-- PHP 8, no framework, hand-rolled MVC — README.md L8
-- MySQL 5.7+ / MariaDB — README.md L9
-- Vanilla JavaScript, no build step — README.md L10
-- Single CSS file, custom theme — README.md L11
-- PDO prepared statements; passwords via `password_hash`/`password_verify` — README.md L100-101
+- PHP 8.2+ (production image: PHP 8.5 + Apache), no framework, hand-rolled MVC — composer.json, Dockerfile.vercel
+- MySQL 8 / TiDB Cloud (MySQL compatible) — MVC/config/db.php, README.md "Configuration"
+- Vanilla JavaScript, no build step — MVC/public/js/
+- Single CSS file, custom theme — MVC/public/css/style.css
+- PDO prepared statements; passwords via `password_hash`/`password_verify` — README.md "Security"
 
 ## 2. Directory map
 | path | what lives there |
@@ -42,9 +42,10 @@ flowchart TD
 - [[Public]]
 
 ## 5. Entry points
-- Dev (PHP built-in server): `cd MVC && php -S localhost:8000` — README.md L73-76
-- Dev (Docker): `docker compose up -d --build`, open http://localhost:8080/ — README.md L44-47
-- Prod (Apache/XAMPP/MAMP): DocumentRoot -> `MVC/` so `.htaccess` is honored — README.md L79-80
+- Dev (PHP built-in server): `php MVC/database/install.php --seed`, then `cd MVC && php -S localhost:8000` — README.md "Option A"
+- Dev (Docker): MySQL container + `docker build -f Dockerfile.vercel -t foodly .`, open http://localhost:8080/ — README.md "Option B" (there is no docker-compose.yml)
+- Apache (XAMPP/MAMP): DocumentRoot -> `MVC/` so `.htaccess` is honored — README.md "Option A"
+- Prod: Vercel container runtime runs `Dockerfile.vercel`; `deploy/start.sh` runs `MVC/database/install.php --seed` then Apache — README.md "Deploying"
 - Front controller (exact path): `MVC/index.php`
 
 ## 6. Conventions
