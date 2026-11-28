@@ -8,6 +8,15 @@ class Installer
     private string $dir;
     public int $lock_timeout = 20; // seconds to wait for another instance's install (start.sh allows 25)
 
+    // demo photos that seed.sql used to ship and that were broken or showed the wrong dish:
+    // [dish, old url, new url]. Databases seeded before the fix still hold the old url.
+    public const SEED_PHOTO_FIXES = [
+        ['Hilsa Paturi',            'https://images.unsplash.com/photo-1626777553635-08c1d1d895f3?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1786222084052-fb6f27bfb135?auto=format&fit=crop&w=900&q=80'], // 404
+        ['Mango Sticky Rice',       'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1711161988375-da7eff032e45?auto=format&fit=crop&w=900&q=80'], // was strawberry desserts
+        ['Mutton Sheekh',           'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1708782341231-426344114ace?auto=format&fit=crop&w=900&q=80'], // was the Chicken Tikka photo
+        ['Naan with Garlic Butter', 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1756821752957-00bfcadc3748?auto=format&fit=crop&w=900&q=80'], // was biryani
+    ];
+
     public function __construct(PDO $pdo, ?string $dir = null)
     {
         $this->pdo = $pdo;
@@ -129,11 +138,26 @@ class Installer
             }
         }
 
+        $log[] = 'demo photos: fixed ' . $this->fix_seed_photos();
+
         if ($admin_password !== null && $admin_password !== '' && ($seeded || $force_admin_password)) {
             $stmt = $this->pdo->prepare("UPDATE users SET password_hash = ? WHERE email = 'admin@foodly.com' AND role = 'admin'");
             $stmt->execute([password_hash($admin_password, PASSWORD_DEFAULT)]);
             $log[] = 'admin password: ' . ($stmt->rowCount() ? 'updated' : 'admin@foodly.com not found');
         }
         return $log;
+    }
+
+    // swap the old demo photos for the fixed ones. Only a row that still has the exact
+    // old url for that dish is changed, so a photo an admin picked is never touched.
+    public function fix_seed_photos(): int
+    {
+        $stmt = $this->pdo->prepare("UPDATE menu_items SET image_path = ? WHERE name = ? AND image_path = ?");
+        $n = 0;
+        foreach (self::SEED_PHOTO_FIXES as [$dish, $old, $new]) {
+            $stmt->execute([$new, $dish, $old]);
+            $n += $stmt->rowCount();
+        }
+        return $n;
     }
 }

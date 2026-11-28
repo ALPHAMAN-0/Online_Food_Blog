@@ -23,7 +23,7 @@
         <a href="<?= url('restaurants') ?>"><img src="https://images.unsplash.com/photo-1545247181-516773cae754?auto=format&fit=crop&w=700&q=80" alt="Beef bhuna"></a>
         <a href="<?= url('restaurants') ?>"><img src="https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?auto=format&fit=crop&w=700&q=80" alt="Prawn curry"></a>
         <a href="<?= url('restaurants') ?>"><img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=700&q=80" alt="Kebab"></a>
-        <a href="<?= url('restaurants') ?>"><img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=700&q=80" alt="Sticky rice"></a>
+        <a href="<?= url('restaurants') ?>"><img src="https://images.unsplash.com/photo-1711161988375-da7eff032e45?auto=format&fit=crop&w=700&q=80" alt="Mango sticky rice"></a>
     </div>
 
     <hr class="divider">

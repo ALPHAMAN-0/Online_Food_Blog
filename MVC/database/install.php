@@ -8,7 +8,9 @@
 // instead of the public demo one. Add --reset-admin-password to set it on an
 // existing database too.
 //
-// Safe to run again and again: existing tables and data are left alone.
+// Safe to run again and again: existing tables and data are left alone, except
+// that old demo photo links that broke or showed the wrong dish are replaced
+// (only where the row still has that exact old link; see Installer::SEED_PHOTO_FIXES).
 // The Docker image runs it on every start (deploy/start.sh).
 
 if (PHP_SAPI !== 'cli') {

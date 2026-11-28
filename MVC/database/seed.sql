@@ -48,7 +48,7 @@ INSERT INTO menu_items (restaurant_id, name, description, price, image_path) VAL
 (1, 'Hilsa Paturi',
  'Hilsa fish marinated in mustard paste, wrapped in banana leaf and steamed until just flaky.',
  520.00,
- 'https://images.unsplash.com/photo-1626777553635-08c1d1d895f3?auto=format&fit=crop&w=900&q=80'),
+ 'https://images.unsplash.com/photo-1786222084052-fb6f27bfb135?auto=format&fit=crop&w=900&q=80'),
 
 (1, 'Chicken Rezala',
  'A creamy, mildly spiced classic with a hint of cardamom and a generous swirl of yogurt.',
@@ -68,12 +68,12 @@ INSERT INTO menu_items (restaurant_id, name, description, price, image_path) VAL
 (2, 'Mango Sticky Rice',
  'Sweet sticky rice with fresh seasonal mango and warm coconut cream.',
  220.00,
- 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=80'),
+ 'https://images.unsplash.com/photo-1711161988375-da7eff032e45?auto=format&fit=crop&w=900&q=80'),
 
 (3, 'Mutton Sheekh',
  'Hand-minced mutton kebabs grilled over charcoal, finished with a touch of green chili and onion.',
  290.00,
- 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=900&q=80'),
+ 'https://images.unsplash.com/photo-1708782341231-426344114ace?auto=format&fit=crop&w=900&q=80'),
 
 (3, 'Chicken Tikka',
  'Tender boneless chicken cubes in a yogurt + spice marinade, smoke-kissed from the tandoor.',
@@ -83,7 +83,7 @@ INSERT INTO menu_items (restaurant_id, name, description, price, image_path) VAL
 (3, 'Naan with Garlic Butter',
  'Tandoor-baked naan brushed with garlic butter and finished with coriander.',
  80.00,
- 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=900&q=80');
+ 'https://images.unsplash.com/photo-1756821752957-00bfcadc3748?auto=format&fit=crop&w=900&q=80');
 
 -- a few reviews
 INSERT INTO reviews (menu_item_id, user_id, comment) VALUES

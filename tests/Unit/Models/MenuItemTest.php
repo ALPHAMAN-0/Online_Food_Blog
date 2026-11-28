@@ -100,4 +100,15 @@ final class MenuItemTest extends ModelTestCase
         $mm->create(1, 'Extra', '', 1, null);
         $this->assertSame(10, $mm->count_all());
     }
+
+    public function testEverySeededDishHasItsOwnPhoto(): void
+    {
+        $rows = $this->pdo->query('SELECT name, image_path FROM menu_items ORDER BY id')->fetchAll();
+        $this->assertCount(9, $rows);
+        foreach ($rows as $r) {
+            $this->assertMatchesRegularExpression('#^https://images\.unsplash\.com/photo-[0-9a-f-]+\?#', (string)$r['image_path'], $r['name']);
+        }
+        $paths = array_column($rows, 'image_path');
+        $this->assertSame($paths, array_values(array_unique($paths)), 'no two dishes share a photo');
+    }
 }

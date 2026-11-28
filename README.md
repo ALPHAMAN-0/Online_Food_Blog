@@ -117,7 +117,9 @@ images are stored in MySQL (`app_sessions`, `app_uploads`, created by
 
 On every start the container runs `MVC/database/install.php --seed`, which
 creates missing tables and loads the demo data into an empty database. Existing
-data is never touched.
+data is left alone; the one exception is old demo photo links that broke or
+showed the wrong dish, which are swapped for working ones (only where the row
+still has that exact old link, so photos an admin chose are kept).
 
 1. Create a free **TiDB Cloud Starter** cluster (MySQL compatible) at
    <https://tidbcloud.com>, in the same region as the Vercel function

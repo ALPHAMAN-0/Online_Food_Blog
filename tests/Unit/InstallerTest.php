@@ -61,6 +61,47 @@ final class InstallerTest extends TestCase
         $this->assertSame($before, TestDatabase::scalar('SELECT COUNT(*) FROM restaurants'));
     }
 
+    public function testOldDemoPhotosAreFixedOnAnExistingDatabase(): void
+    {
+        // a database seeded before the fix still holds the old links
+        TestDatabase::reset();
+        $pdo = TestDatabase::pdo();
+        $set = $pdo->prepare('UPDATE menu_items SET image_path = ? WHERE name = ?');
+        foreach (Installer::SEED_PHOTO_FIXES as [$dish, $old]) {
+            $set->execute([$old, $dish]);
+        }
+        $set->execute(['/media/42', 'Naan with Garlic Butter']); // an admin uploaded their own naan photo
+        $tikka = TestDatabase::scalar("SELECT image_path FROM menu_items WHERE name = 'Chicken Tikka'");
+
+        $log = (new Installer($pdo, TestDatabase::installDir()))->install(true);
+
+        $this->assertContains('demo photos: fixed 3', $log);
+        $photo = fn($dish) => TestDatabase::scalar('SELECT image_path FROM menu_items WHERE name = ' . $pdo->quote($dish));
+        foreach (array_slice(Installer::SEED_PHOTO_FIXES, 0, 3) as [$dish, , $new]) {
+            $this->assertSame($new, $photo($dish), $dish);
+        }
+        $this->assertSame('/media/42', $photo('Naan with Garlic Butter'), "an admin's photo is kept");
+        $this->assertSame($tikka, $photo('Chicken Tikka'), 'only the named dish changes, even with the same old link');
+
+        $again = (new Installer($pdo, TestDatabase::installDir()))->install(true);
+        $this->assertContains('demo photos: fixed 0', $again, 'running again changes nothing');
+        TestDatabase::reset();
+    }
+
+    public function testPhotoFixesMatchSeedSql(): void
+    {
+        // a fresh install and a fixed old install must end up with the same photos
+        $seed = file_get_contents(TestDatabase::installDir() . '/seed.sql');
+        foreach (Installer::SEED_PHOTO_FIXES as [$dish, $old, $new]) {
+            $this->assertMatchesRegularExpression(
+                '#\'' . preg_quote($dish, '#') . '\',[^(]*?\'' . preg_quote($new, '#') . '\'#s',
+                $seed,
+                "$dish uses the new photo in seed.sql"
+            );
+            $this->assertNotSame($old, $new);
+        }
+    }
+
     public function testAdminPasswordIsLeftAloneOnAnExistingDatabase(): void
     {
         // the container runs the installer on every start; it must not undo a changed password
