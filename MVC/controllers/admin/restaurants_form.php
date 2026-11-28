@@ -27,7 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($data['name'] === '')     $errors['name']     = 'Name is required.';
     if ($data['location'] === '') $errors['location'] = 'Location is required.';
     if ($data['area'] === '')     $errors['area']     = 'Area is required.';
-    if (strlen($data['name']) > 150) $errors['name'] = 'Name too long.';
+    if (mb_strlen($data['name']) > 150) $errors['name'] = 'Name too long.';
+    if (mb_strlen($data['location']) > 150) $errors['location'] = 'Location too long (max 150).';
+    if (mb_strlen($data['area']) > 150) $errors['area'] = 'Area too long (max 150).';
 
     if (empty($errors)) {
         if ($editing) {

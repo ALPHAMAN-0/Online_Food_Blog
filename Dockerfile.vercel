@@ -1,0 +1,37 @@
+# Production image for the live site.
+# Vercel builds this file with its Container runtime (a Dockerfile.vercel is
+# picked up automatically). The same image runs on Render or any Docker host.
+#
+# Local try-out:
+#   docker build -f Dockerfile.vercel -t foodly .
+#   docker run -p 8080:80 -e DB_HOST=... -e DB_USER=... -e DB_PASS=... foodly
+
+FROM php:8.5-apache
+
+RUN docker-php-ext-install pdo_mysql \
+ && a2enmod rewrite headers \
+ && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+ && echo 'ServerName localhost' > /etc/apache2/conf-available/servername.conf \
+ && a2enconf servername \
+ && sed -ri 's/^Listen 80$/Listen ${PORT}/' /etc/apache2/ports.conf
+
+COPY deploy/php.ini "$PHP_INI_DIR/conf.d/zz-foodly.ini"
+COPY deploy/apache.conf /etc/apache2/sites-available/000-default.conf
+COPY deploy/start.sh /usr/local/bin/foodly-start
+COPY MVC/ /var/www/html/
+
+RUN chmod 755 /usr/local/bin/foodly-start \
+ && chown -R www-data:www-data /var/www/html/public/uploads
+
+# Vercel sends traffic to port 80 by default; Render sets $PORT itself.
+# Sessions and uploaded images live in the database, because serverless
+# instances start fresh and have no lasting disk.
+ENV PORT=80 \
+    SESSION_DRIVER=db \
+    UPLOAD_DRIVER=db \
+    APP_TIMEZONE=Asia/Dhaka
+
+EXPOSE 80
+
+# creates tables / demo data on a new database, then starts Apache
+CMD ["foodly-start"]

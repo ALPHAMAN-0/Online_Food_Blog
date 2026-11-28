@@ -53,7 +53,7 @@ class FoodPost {
                 JOIN users u ON u.id = p.user_id
                 LEFT JOIN restaurants r ON r.id = p.restaurant_id
                 LEFT JOIN menu_items m  ON m.id = p.menu_item_id
-                ORDER BY p.created_at DESC";
+                ORDER BY p.created_at DESC, p.id DESC";
         return $this->pdo->query($sql)->fetchAll();
     }
 

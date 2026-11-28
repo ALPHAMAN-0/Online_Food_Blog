@@ -29,7 +29,7 @@ class Review {
                 FROM reviews r
                 JOIN users u ON u.id = r.user_id
                 WHERE r.menu_item_id = ?
-                ORDER BY r.created_at DESC";
+                ORDER BY r.created_at DESC, r.id DESC";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$menu_item_id]);
         return $stmt->fetchAll();

@@ -20,7 +20,10 @@
             <td class="row-actions">
                 <a class="btn btn-small btn-ghost" href="<?= url('admin/menu/list/' . (int)$r['id']) ?>">MENU</a>
                 <a class="btn btn-small btn-ghost" href="<?= url('admin/restaurants/edit/' . (int)$r['id']) ?>">EDIT</a>
-                <a class="btn btn-small btn-danger" href="<?= url('admin/restaurants/delete/' . (int)$r['id']) ?>" data-confirm="Delete this restaurant and all its menu items?">DELETE</a>
+                <form class="inline-form" method="post" action="<?= url('admin/restaurants/delete/' . (int)$r['id']) ?>">
+                    <?= csrf_field() ?>
+                    <button class="btn btn-small btn-danger" type="submit" data-confirm="Delete this restaurant and all its menu items?">DELETE</button>
+                </form>
             </td>
         </tr>
     <?php endforeach; ?>

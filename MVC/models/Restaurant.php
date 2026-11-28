@@ -36,7 +36,7 @@ class Restaurant {
     }
 
     function all() {
-        $stmt = $this->pdo->query("SELECT * FROM restaurants ORDER BY created_at DESC");
+        $stmt = $this->pdo->query("SELECT * FROM restaurants ORDER BY created_at DESC, id DESC");
         return $stmt->fetchAll();
     }
 
@@ -56,7 +56,7 @@ class Restaurant {
             $sql .= " AND area LIKE ?";
             $params[] = '%' . $area . '%';
         }
-        $sql .= " ORDER BY created_at DESC";
+        $sql .= " ORDER BY created_at DESC, id DESC";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();

@@ -13,6 +13,10 @@ if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     flash('flash_error', 'Please provide a valid name and email.');
     redirect('/profile');
 }
+if (mb_strlen($name) > 100 || mb_strlen($email) > 150) {
+    flash('flash_error', 'Name (max 100) or email (max 150) is too long.');
+    redirect('/profile');
+}
 
 $um = new User($pdo);
 

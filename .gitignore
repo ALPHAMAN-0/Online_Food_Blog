@@ -39,3 +39,16 @@ db_data/
 *.pid
 .docker/
 node_modules
+
+# ---- tests / tooling ----
+vendor/
+.phpunit.cache/
+.phpunit.result.cache
+
+# ---- Vercel ----
+# created by `vercel link`; holds project ids, not secrets, but is per-machine
+.vercel/
+.env*.local
+
+.vercel
+.env*

@@ -1,5 +1,6 @@
 <?php
 require_admin();
+require_post();
 require_once __DIR__ . '/../../models/MenuItem.php';
 
 $id = (int)($_GET['id'] ?? 0);

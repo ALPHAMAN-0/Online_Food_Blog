@@ -59,13 +59,44 @@ function json_response($data, $code = 200) {
     exit;
 }
 
-// upload an image file, returns relative path or false
-function upload_image($file, $folder) {
-    if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {
+// true when the browser talked to us over https (also behind a proxy such as Vercel/Render)
+function is_https() {
+    if (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') return true;
+    $proto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+    return strtolower(trim(explode(',', $proto)[0])) === 'https';
+}
+
+// state-changing pages (deletes) must be POSTed with a csrf token
+function require_post() {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        http_response_code(405);
+        header('Allow: POST');
+        die('Method not allowed.');
+    }
+    csrf_check();
+}
+
+// where uploads go: "fs" = public/uploads folder (local / Apache with a disk),
+// "db" = app_uploads table (serverless hosts like Vercel have no lasting disk)
+function upload_driver() {
+    return getenv('UPLOAD_DRIVER') === 'db' ? 'db' : 'fs';
+}
+
+const UPLOAD_MAX_BYTES = 2 * 1024 * 1024;
+
+// upload an image file, returns stored path, false (no file) or ['error' => msg]
+function upload_image($file, $folder, $pdo = null) {
+    if (!isset($file) || !isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
         return false;
     }
+    if ($file['error'] === UPLOAD_ERR_INI_SIZE || $file['error'] === UPLOAD_ERR_FORM_SIZE) {
+        return ['error' => 'File too big. Max 2MB.'];
+    }
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return ['error' => 'Upload failed. Please try again.'];
+    }
     // size cap 2MB
-    if ($file['size'] > 2 * 1024 * 1024) {
+    if ($file['size'] > UPLOAD_MAX_BYTES) {
         return ['error' => 'File too big. Max 2MB.'];
     }
     // mime check
@@ -75,6 +106,23 @@ function upload_image($file, $folder) {
     if (!isset($allowed[$mime])) {
         return ['error' => 'Only JPEG/PNG allowed.'];
     }
+    if (!preg_match('/^[a-z]+$/', $folder)) {
+        return ['error' => 'Failed to save upload.'];
+    }
+
+    if (upload_driver() === 'db') {
+        $pdo = $pdo ?? ($GLOBALS['pdo'] ?? null);
+        if (!$pdo || !is_uploaded_file($file['tmp_name'])) {
+            return ['error' => 'Failed to save upload.'];
+        }
+        $stmt = $pdo->prepare("INSERT INTO app_uploads (folder, mime, data) VALUES (?, ?, ?)");
+        $stmt->bindValue(1, $folder);
+        $stmt->bindValue(2, $mime);
+        $stmt->bindValue(3, file_get_contents($file['tmp_name']), PDO::PARAM_LOB);
+        $stmt->execute();
+        return '/media/' . (int)$pdo->lastInsertId();
+    }
+
     $ext = $allowed[$mime];
     $target_dir = __DIR__ . '/../public/uploads/' . $folder . '/';
     if (!is_dir($target_dir)) {

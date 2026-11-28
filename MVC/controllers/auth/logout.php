@@ -10,7 +10,7 @@ if (is_logged_in()) {
 
 // nuke cookie if present
 if (isset($_COOKIE['remember_token'])) {
-    setcookie('remember_token', '', time() - 3600, '/');
+    set_remember_cookie('', time() - 3600);
 }
 
 $_SESSION = [];

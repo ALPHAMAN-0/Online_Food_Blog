@@ -18,6 +18,7 @@
                     <option value="restaurant" <?= $data['post_type']==='restaurant'?'selected':'' ?>>Restaurant only</option>
                     <option value="both"       <?= $data['post_type']==='both'?'selected':'' ?>>Both</option>
                 </select>
+                <?php if (!empty($errors['post_type'])): ?><span class="field-error"><?= e($errors['post_type']) ?></span><?php endif; ?>
             </div>
             <div class="form-group">
                 <label for="restaurant_id">Link to a restaurant (optional)</label>
@@ -27,6 +28,7 @@
                         <option value="<?= (int)$r['id'] ?>" <?= ((string)$data['restaurant_id'])===((string)$r['id'])?'selected':'' ?>><?= e($r['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
+                <?php if (!empty($errors['restaurant_id'])): ?><span class="field-error"><?= e($errors['restaurant_id']) ?></span><?php endif; ?>
             </div>
             <div class="form-group">
                 <label for="menu_item_id">Link to a food item (optional)</label>
@@ -36,6 +38,7 @@
                         <option value="<?= (int)$it['id'] ?>" <?= ((string)$data['menu_item_id'])===((string)$it['id'])?'selected':'' ?>><?= e($it['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
+                <?php if (!empty($errors['menu_item_id'])): ?><span class="field-error"><?= e($errors['menu_item_id']) ?></span><?php endif; ?>
             </div>
             <div class="form-group">
                 <label for="content">Your story</label>
