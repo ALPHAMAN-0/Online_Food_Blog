@@ -1,11 +1,14 @@
 # 6. Runtime view
 
-Four important scenarios. Each diagram follows the code in the named controller.
+Purpose: show four scenarios that matter most, step by step. Each diagram follows the code in
+the file named under it.
 
 ## Scenario 1: member logs in with "Remember Me"
 
-Source: `MVC/controllers/auth/login.php`, `MVC/config/session.php`,
-`MVC/models/User.php`.
+A member posts the login form. If "Remember Me" is ticked, the server stores a hash of a random
+token and sets a cookie for 30 days.
+
+Source: `MVC/controllers/auth/login.php`, `MVC/config/session.php`, `MVC/models/User.php`.
 
 ```mermaid
 sequenceDiagram
@@ -29,13 +32,14 @@ sequenceDiagram
     L-->>B: Set-Cookie remember_token for 30 days and redirect
 ```
 
-On a later visit without a session, `app_session_start` in `MVC/config/session.php`
-reads the `remember_token` cookie, hashes it, and logs the user in again.
+On a later visit without a session, `app_session_start` in `MVC/config/session.php` reads the
+`remember_token` cookie, hashes it, looks it up, and logs the user in again. A wrong password
+gets the same generic message as an unknown email. The login controller has no attempt counter
+(see [risk R-04](11-risks-and-technical-debt.md)).
 
 ## Scenario 2: member posts a review on a menu item (AJAX)
 
-Source: `MVC/public/js/reviews.js`, `MVC/controllers/api/reviews_add.php`,
-`MVC/models/Review.php`.
+Source: `MVC/public/js/reviews.js`, `MVC/controllers/api/reviews_add.php`, `MVC/models/Review.php`.
 
 ```mermaid
 sequenceDiagram
@@ -60,7 +64,10 @@ sequenceDiagram
     end
 ```
 
-## Scenario 3: container starts and sets up the database
+Points to note: the CSRF check comes first, so a request without a valid token never reaches the
+member check. The comment is trimmed before the length check.
+
+## Scenario 3: container starts and prepares the database
 
 Source: `deploy/start.sh`, `MVC/database/install.php`, `MVC/database/Installer.php`.
 
@@ -84,13 +91,13 @@ sequenceDiagram
     S->>V: exec apache2-foreground
 ```
 
-If the database is not reachable, the install step prints a message and Apache
-starts anyway. The 25 second timeout is set in `deploy/start.sh`.
+If the database is not reachable, or the install takes longer than 25 seconds, the start script
+prints a message and Apache starts anyway. The lock wait inside the installer is 20 seconds.
 
 ## Scenario 4: visitor searches restaurants and menu items
 
-Source: `MVC/public/js/search.js`, `MVC/controllers/api/search.php`,
-`MVC/models/Restaurant.php`, `MVC/models/MenuItem.php`.
+Source: `MVC/public/js/search.js`, `MVC/controllers/api/search.php`, `MVC/models/Restaurant.php`,
+`MVC/models/MenuItem.php`.
 
 ```mermaid
 sequenceDiagram
@@ -107,5 +114,8 @@ sequenceDiagram
     A-->>B: JSON with restaurants and items
 ```
 
-Search does not require login. Restaurant filters use `LIKE` with the user text
-wrapped in `%`.
+Search does not require login. Each restaurant filter uses `LIKE` with the user's text wrapped in
+`%`. The `%` and `_` characters in the text are not escaped (see [risk R-11](11-risks-and-technical-debt.md)).
+
+**Evidence:** `MVC/controllers/auth/login.php`, `MVC/config/session.php`, `MVC/controllers/api/reviews_add.php`,
+`MVC/controllers/api/search.php`, `MVC/models/Restaurant.php`, `deploy/start.sh`, `MVC/database/Installer.php`
